@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+
+  nginx:
+    image: nginx
+    ports:
+      - "80:80"
+
+  mysql:
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - /opt/devops-lab/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - /opt/devops-lab/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+
+  node-exporter:
+    image: prom/node-exporter
+
+  mysql-exporter:
+    image: prom/mysqld-exporter
+    command:
+      - "--config.my-cnf=/etc/mysql/.my.cnf"
+    volumes:
+      - /opt/devops-lab/.my.cnf:/etc/mysql/.my.cnf:ro
+    depends_on:
+      - mysql
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://admin:password@prod_postgres:5432/postgres?sslmode=disable"
+    depends_on:
+      - postgres
+
+volumes:
+  mysql_data:

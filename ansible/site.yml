@@ -1,0 +1,7 @@
+- name: Configure DevOps Lab Server
+  hosts: dev
+  become: yes
+
+  roles:
+    - common
+    - stack
