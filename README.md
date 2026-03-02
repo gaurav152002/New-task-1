@@ -1,4 +1,4 @@
-cat << 'EOF' > README.md
+
 # 🚀 DevOps Monitoring Stack (Terraform + Ansible + Docker Swarm)
 
 ## 📌 Project Overview
